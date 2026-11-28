@@ -10,7 +10,7 @@ Status (updated 28 Nov 2026, ~03:05 WIB — LIVE DEPLOY DONE):
 - Dashboard: LIVE + public on the winner Sprite (link below)
 - Public repo: DONE — https://github.com/anggasec28/rewind2 (PUBLIC)
 - X post: DONE — https://x.com/vanedotai/status/2126565694448034241
-- Pending: form submission
+- Form submission: DONE 28 Nov 13:38 WIB — confirmation "Jawaban Anda telah direkam"
 - Demo video: DONE (see Links)
 
 ---
@@ -34,8 +34,8 @@ AI coding agents fail confidently. REWIND² treats failure as cheap: before any 
 - [x] Runs on a Sprite (3 Sprites — exactly the Free plan limit)
 - [x] Uses at least one Sprites connector (OpenRouter/Ollama via the Sprites gateway — the agent holds zero API keys; GitHub connector for the task repo)
 - [x] Built during Hacksgiving week (23–29 Nov 2026)
-- [ ] Posted on X/Bluesky/LinkedIn/Reddit tagging @flydotio
-- [ ] Form submitted before midnight PST, Sun 29 Nov (= Mon 30 Nov 15:00 WIB)
+- [x] Posted on X tagging @flydotio — https://x.com/vanedotai/status/2126565694448034241
+- [x] Form submitted 28 Nov 13:38 WIB (deadline midnight PST Sun 29 Nov = Mon 30 Nov 15:00 WIB)
 
 ---
 
