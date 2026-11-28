@@ -1,0 +1,10 @@
+# build artifacts
+__pycache__/
+*.pyc
+
+# Sprites CLI binary (19.8 MB) — install separately, never commit; may hold local auth state
+bin/
+
+# local run caches (checkpoints are tar snapshots; live evidence kept in runs/live)
+runs/latest/timelines/*/checkpoints/
+runs/rewind-only/solo/checkpoints/

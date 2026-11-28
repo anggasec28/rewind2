@@ -1,0 +1,3 @@
+{
+  "calc.py": "\"\"\"Calculator module - BUGGY starting point for the REWIND2 demo task.\"\"\"\n\n\ndef add(a, b):\n    return a + b  # fixed: addition instead of subtraction\n\n\ndef multiply(a, b):\n    return a * b  # fixed: multiplication instead of addition\n\n\ndef clamp(value, low, high):\n    if value < low:\n        return low\n    if value > high:\n        return high\n    return value  # fixed: bounds are now respected\n"
+}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>REWIND&sup2; — Timeline Racing</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, sans-serif; background:#0b0e14; color:#e6e6e6; }
+  header { padding:20px 28px 4px; }
+  h1 { margin:0; font-size:28px; letter-spacing:.5px; }
+  h1 .sup { color:#ff3b30; }
+  #task { color:#9aa4b2; padding:0 28px 12px; font-size:14px; }
+  #winner-banner { display:none; margin:0 28px 14px; padding:12px 16px; border:1px solid #2ea043;
+                   background:#12261a; border-radius:10px; font-size:16px; }
+  .lane { margin:14px 28px; background:#151a24; border:1px solid #232a38; border-radius:12px; padding:14px 18px; }
+  .lane.winner { border-color:#2ea043; box-shadow:0 0 0 1px #2ea043; }
+  .lane.rewound, .lane.failed { opacity:.75; }
+  .row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
+  .name { font-weight:700; font-size:17px; text-transform:capitalize; }
+  .meta { color:#9aa4b2; font-size:13px; }
+  .badge { font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; text-transform:uppercase; }
+  .running { background:#664d03; color:#ffdf6b; }
+  .passed, .winner-b { background:#2ea043; color:#fff; }
+  .failed, .rewound { background:#8e2f28; color:#ffd7d3; }
+  .track { height:16px; background:#0b0e14; border-radius:999px; margin-top:10px; overflow:hidden; }
+  .bar { height:100%; width:0%; border-radius:999px; background:#3b82f6; transition:width .6s ease; }
+  .winner .bar { background:#2ea043; }
+  .rewound .bar, .failed .bar { background:#ff3b30; }
+  .stats { color:#c9d1d9; font-size:13px; margin-top:8px; }
+  footer { color:#6e7787; font-size:12px; padding:6px 28px 24px; }
+</style>
+</head>
+<body>
+<header><h1>REWIND<span class="sup">&sup2;</span> — Timeline Racing</h1></header>
+<div id="task">Loading race_state.json&hellip;</div>
+<div id="winner-banner"></div>
+<div id="lanes"></div>
+<footer>Scores are real: every lane ran the actual unittest suite in its own workspace/Sprite.
+Losers are rewound to their baseline checkpoint and destroyed. Winner is kept.</footer>
+<script>
+const STATUS_CLASS = { running:'running', passed:'passed', winner:'winner-b', failed:'failed', rewound:'rewound' };
+async function render() {
+  let state;
+  try {
+    const resp = await fetch('race_state.json', { cache: 'no-store' });
+    state = await resp.json();
+  } catch (e) {
+    document.getElementById('task').textContent = 'Could not load race_state.json — run ./run_demo.sh first, then serve this folder.';
+    return;
+  }
+  document.getElementById('task').textContent = 'Task: ' + state.task;
+  const banner = document.getElementById('winner-banner');
+  if (state.winner) {
+    banner.style.display = 'block';
+    banner.textContent = '🏆 Winner: ' + state.winner + ' — highest real test score. Losers rewound + destroyed.';
+  }
+  const lanes = document.getElementById('lanes');
+  lanes.innerHTML = '';
+  for (const t of state.timelines) {
+    const pct = t.tests_total ? Math.round(100 * t.tests_passed / t.tests_total) : 0;
+    const div = document.createElement('div');
+    div.className = 'lane ' + t.status;
+    div.innerHTML =
+      '<div class="row"><span class="name">' + t.timeline + '</span>' +
+      '<span class="badge ' + (STATUS_CLASS[t.status] || 'running') + '">' + t.status + '</span></div>' +
+      '<div class="row"><span class="meta">strategy: ' + t.strategy + ' · model: ' + t.model + '</span>' +
+      '<span class="meta">attempts: ' + t.attempts + (t.destroyed ? ' · destroyed' : '') + '</span></div>' +
+      '<div class="track"><div class="bar" style="width:' + pct + '%"></div></div>' +
+      '<div class="stats">tests: ' + t.tests_passed + '/' + t.tests_total + ' passed · elapsed: ' +
+      t.elapsed_seconds + 's</div>';
+    lanes.appendChild(div);
+  }
+}
+render();
+setInterval(render, 2000);
+</script>
+</body>
+</html>
