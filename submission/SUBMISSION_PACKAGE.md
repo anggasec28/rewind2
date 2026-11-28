@@ -9,7 +9,8 @@ Status (updated 28 Nov 2026, ~03:05 WIB — LIVE DEPLOY DONE):
   C 6/6 WINNER (proposal from a live :free model via the connector gateway), kept alive
 - Dashboard: LIVE + public on the winner Sprite (link below)
 - Public repo: DONE — https://github.com/anggasec28/rewind2 (PUBLIC)
-- Pending: X post, form submission
+- X post: DONE — https://x.com/vanedotai/status/2126565694448034241
+- Pending: form submission
 - Demo video: DONE (see Links)
 
 ---
@@ -26,7 +27,7 @@ AI coding agents fail confidently. REWIND² treats failure as cheap: before any 
 
 **Links:**
 - Code: https://github.com/anggasec28/rewind2
-- Demo: <DEMO VIDEO URL — TBD> (file ready: `submission/rewind2-demo.mp4`, attach to X post)
+- Demo: https://x.com/vanedotai/status/2126565694448034241 (thread by @vanedotai, video attached)
 - Live dashboard (winner Sprite, public, HTTP 200 verified): https://rewind2-timeline-c-b63dx.sprites.app
 
 **Hacksgiving checklist:**
