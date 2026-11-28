@@ -8,3 +8,9 @@ bin/
 # local run caches (checkpoints are tar snapshots; live evidence kept in runs/live)
 runs/latest/timelines/*/checkpoints/
 runs/rewind-only/solo/checkpoints/
+
+# demo build intermediates (only the final demo ships)
+submission/demo-v*.mp4
+submission/v2_build/
+submission/v3_build/
+submission/render_demo.py

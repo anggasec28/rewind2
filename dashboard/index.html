@@ -2,78 +2,367 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<title>REWIND&sup2; — Timeline Racing</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>REWIND² — Timeline Racing</title>
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  body { margin:0; font-family: system-ui, sans-serif; background:#0b0e14; color:#e6e6e6; }
-  header { padding:20px 28px 4px; }
-  h1 { margin:0; font-size:28px; letter-spacing:.5px; }
-  h1 .sup { color:#ff3b30; }
-  #task { color:#9aa4b2; padding:0 28px 12px; font-size:14px; }
-  #winner-banner { display:none; margin:0 28px 14px; padding:12px 16px; border:1px solid #2ea043;
-                   background:#12261a; border-radius:10px; font-size:16px; }
-  .lane { margin:14px 28px; background:#151a24; border:1px solid #232a38; border-radius:12px; padding:14px 18px; }
-  .lane.winner { border-color:#2ea043; box-shadow:0 0 0 1px #2ea043; }
-  .lane.rewound, .lane.failed { opacity:.75; }
-  .row { display:flex; justify-content:space-between; align-items:baseline; gap:12px; flex-wrap:wrap; }
-  .name { font-weight:700; font-size:17px; text-transform:capitalize; }
-  .meta { color:#9aa4b2; font-size:13px; }
-  .badge { font-size:12px; font-weight:700; padding:3px 10px; border-radius:999px; text-transform:uppercase; }
-  .running { background:#664d03; color:#ffdf6b; }
-  .passed, .winner-b { background:#2ea043; color:#fff; }
-  .failed, .rewound { background:#8e2f28; color:#ffd7d3; }
-  .track { height:16px; background:#0b0e14; border-radius:999px; margin-top:10px; overflow:hidden; }
-  .bar { height:100%; width:0%; border-radius:999px; background:#3b82f6; transition:width .6s ease; }
-  .winner .bar { background:#2ea043; }
-  .rewound .bar, .failed .bar { background:#ff3b30; }
-  .stats { color:#c9d1d9; font-size:13px; margin-top:8px; }
-  footer { color:#6e7787; font-size:12px; padding:6px 28px 24px; }
+  :root{
+    color-scheme: dark;
+    --bg:#05070a; --panel:#0b0f16; --panel2:#0e141f; --line:#1c2534; --line2:#28344a;
+    --txt:#e8edf4; --mut:#8b96a8; --dim:#5b6577;
+    --red:#ff3b30; --green:#2ee06f; --green-dim:#12351f; --amber:#ffb340;
+    --mono: ui-monospace,"SF Mono","Cascadia Mono",Menlo,Consolas,"Liberation Mono",monospace;
+    --sans: system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{ box-sizing:border-box; }
+  html,body{ margin:0; padding:0; }
+  body{
+    background:
+      radial-gradient(1100px 480px at 85% -120px, rgba(46,224,111,.07), transparent 60%),
+      radial-gradient(900px 500px at -10% 0%, rgba(255,59,48,.05), transparent 55%),
+      linear-gradient(rgba(255,255,255,.022) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,.022) 1px, transparent 1px),
+      var(--bg);
+    background-size:auto,auto,44px 44px,44px 44px,auto;
+    color:var(--txt); font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;
+  }
+  .wrap{ max-width:1180px; margin:0 auto; padding:28px 22px 40px; }
+
+  /* ---------- top strip ---------- */
+  .topstrip{ display:flex; justify-content:space-between; align-items:center; gap:14px; flex-wrap:wrap;
+    border-bottom:1px solid var(--line); padding-bottom:14px; }
+  .kicker{ font-family:var(--mono); font-size:11px; letter-spacing:.28em; color:var(--mut); text-transform:uppercase; }
+  .kicker b{ color:var(--txt); font-weight:700; }
+  .live{ display:flex; align-items:center; gap:8px; font-family:var(--mono); font-size:11px; letter-spacing:.22em; color:var(--mut); }
+  .dot{ width:8px; height:8px; border-radius:50%; background:var(--green); box-shadow:0 0 10px var(--green); animation:pulse 1.6s infinite; }
+  @keyframes pulse{ 0%,100%{opacity:1} 50%{opacity:.35} }
+
+  /* ---------- hero ---------- */
+  .hero{ display:flex; justify-content:space-between; align-items:flex-end; gap:26px; flex-wrap:wrap; padding:30px 0 8px; }
+  .wordmark{ font-size:clamp(58px,10vw,104px); font-weight:900; line-height:.92; letter-spacing:-.02em; margin:0; }
+  .wordmark .sup{ color:var(--red); }
+  .wordmark-sub{ margin-top:10px; font-family:var(--mono); font-size:clamp(12px,2.2vw,16px);
+    letter-spacing:.52em; color:var(--txt); text-transform:uppercase; }
+  .wordmark-sub span{ color:var(--red); }
+  .hero-side{ text-align:right; min-width:210px; }
+  .hero-side .lbl{ font-family:var(--mono); font-size:10px; letter-spacing:.3em; color:var(--dim); text-transform:uppercase; }
+  .hero-side .big{ font-family:var(--mono); font-size:clamp(34px,5vw,52px); font-weight:700; line-height:1.05; }
+  .hero-side .st{ display:inline-block; margin-top:6px; font-family:var(--mono); font-size:12px; font-weight:700;
+    letter-spacing:.24em; padding:5px 12px; border:1px solid var(--green); color:var(--green);
+    background:var(--green-dim); border-radius:3px; text-transform:uppercase; }
+  .tagline{ color:var(--mut); font-size:15px; line-height:1.55; max-width:760px; margin:14px 0 0; }
+  .tagline b{ color:var(--txt); }
+
+  /* ---------- task strip ---------- */
+  .task{ margin-top:22px; border:1px solid var(--line); border-left:3px solid var(--red);
+    background:var(--panel); padding:13px 16px; font-family:var(--mono); font-size:13.5px; line-height:1.5;
+    display:flex; gap:14px; align-items:baseline; }
+  .task .t-lbl{ color:var(--red); font-weight:700; letter-spacing:.2em; font-size:11px; white-space:nowrap; }
+  .task code{ color:var(--txt); }
+
+  /* ---------- stats strip ---------- */
+  .stats{ display:grid; grid-template-columns:repeat(4,1fr); gap:1px; background:var(--line);
+    border:1px solid var(--line); margin-top:18px; }
+  .stat{ background:var(--panel); padding:16px 18px 13px; }
+  .stat .v{ font-family:var(--mono); font-size:clamp(24px,3.6vw,36px); font-weight:700; line-height:1; }
+  .stat .v small{ font-size:.5em; color:var(--mut); font-weight:400; }
+  .stat .k{ margin-top:8px; font-family:var(--mono); font-size:10px; letter-spacing:.26em; color:var(--dim); text-transform:uppercase; }
+  .stat.hl .v{ color:var(--green); }
+  .stats-note{ font-family:var(--mono); font-size:10.5px; color:var(--dim); letter-spacing:.08em; margin-top:8px; text-align:right; }
+
+  /* ---------- timing tower ---------- */
+  .tower-head{ display:flex; justify-content:space-between; align-items:baseline; margin:30px 0 12px; }
+  .tower-head h2{ margin:0; font-size:13px; font-family:var(--mono); letter-spacing:.34em; text-transform:uppercase; font-weight:700; }
+  .tower-head .hint{ font-family:var(--mono); font-size:11px; color:var(--dim); letter-spacing:.1em; }
+
+  .lane{ position:relative; border:1px solid var(--line); background:linear-gradient(180deg,var(--panel2),var(--panel));
+    margin-bottom:14px; padding:20px 22px 18px; overflow:hidden; }
+  .lane::before{ content:""; position:absolute; left:0; top:0; bottom:0; width:4px; background:var(--line2); }
+  .lane.winner{ border-color:rgba(46,224,111,.55);
+    box-shadow:0 0 0 1px rgba(46,224,111,.35), 0 0 44px rgba(46,224,111,.13), inset 0 0 60px rgba(46,224,111,.04); }
+  .lane.winner::before{ background:var(--green); box-shadow:0 0 14px var(--green); }
+  .lane.rewound::before,.lane.failed::before{ background:var(--red); }
+  .lane.rewound,.lane.failed{ background:linear-gradient(180deg,#0d0a10,#090a0e); }
+  .lane.rewound .lane-main,.lane.failed .lane-main{ opacity:.82; }
+
+  .lane-top{ display:flex; gap:20px; align-items:flex-start; }
+  .pos{ font-family:var(--mono); font-weight:700; font-size:clamp(38px,6vw,58px); line-height:.95;
+    color:var(--dim); min-width:86px; }
+  .pos small{ display:block; font-size:10px; letter-spacing:.3em; color:var(--dim); font-weight:400; margin-top:5px; }
+  .lane.winner .pos{ color:var(--green); text-shadow:0 0 22px rgba(46,224,111,.45); }
+  .lane.rewound .pos,.lane.failed .pos{ color:#6e3a37; }
+
+  .lane-main{ flex:1; min-width:0; }
+  .lane-name-row{ display:flex; align-items:center; gap:14px; flex-wrap:wrap; }
+  .lane-name{ font-size:clamp(21px,3.4vw,29px); font-weight:800; letter-spacing:.01em; text-transform:uppercase; }
+  .lane.rewound .lane-name,.lane.failed .lane-name{ color:#c3cad6; }
+  .trophy{ font-size:22px; filter:drop-shadow(0 0 8px rgba(255,179,64,.7)); }
+  .badge{ font-family:var(--mono); font-size:10.5px; font-weight:700; letter-spacing:.2em; text-transform:uppercase;
+    padding:5px 11px; border-radius:3px; border:1px solid; white-space:nowrap; }
+  .badge.winner{ color:#04140a; background:var(--green); border-color:var(--green); }
+  .badge.rewound,.badge.failed{ color:#ffb3ae; background:rgba(255,59,48,.12); border-color:rgba(255,59,48,.5); }
+  .badge.running{ color:var(--amber); background:rgba(255,179,64,.1); border-color:rgba(255,179,64,.5); }
+  .badge.passed{ color:var(--green); background:var(--green-dim); border-color:var(--green); }
+  .sprite-id{ font-family:var(--mono); font-size:12px; color:var(--dim); margin-top:3px; }
+  .lane.rewound .sprite-id,.lane.failed .sprite-id{ text-decoration:line-through; text-decoration-color:rgba(255,59,48,.75); text-decoration-thickness:2px; }
+
+  .lane-meta{ display:flex; gap:8px 26px; flex-wrap:wrap; margin-top:11px; font-family:var(--mono); font-size:12.5px; color:var(--mut); }
+  .lane-meta b{ color:var(--txt); font-weight:600; }
+  .lane-meta .k{ color:var(--dim); letter-spacing:.14em; font-size:10.5px; text-transform:uppercase; margin-right:6px; }
+  .gateway-tag{ color:var(--green); border:1px solid rgba(46,224,111,.45); padding:1px 7px; border-radius:3px;
+    font-size:10px; letter-spacing:.16em; }
+
+  .score-box{ text-align:right; min-width:104px; }
+  .score-big{ font-family:var(--mono); font-size:clamp(32px,5vw,46px); font-weight:700; line-height:1; }
+  .score-big small{ color:var(--dim); font-size:.55em; }
+  .lane.winner .score-big{ color:var(--green); }
+  .lane.rewound .score-big,.lane.failed .score-big{ color:#d8dee8; }
+  .gap{ font-family:var(--mono); font-size:12px; color:var(--mut); margin-top:6px; letter-spacing:.06em; }
+  .gap.leader{ color:var(--green); font-weight:700; letter-spacing:.18em; }
+
+  /* progress track with 6 segments */
+  .track{ position:relative; height:14px; background:#05080d; border:1px solid var(--line);
+    margin-top:16px; overflow:hidden; }
+  .bar{ height:100%; width:0%; transition:width 1.1s cubic-bezier(.22,.9,.28,1); }
+  .bar.winner{ background:linear-gradient(90deg,#0f7a37,var(--green)); box-shadow:0 0 16px rgba(46,224,111,.5); }
+  .bar.rewound,.bar.failed{ background:linear-gradient(90deg,#7c1d18,var(--red)); }
+  .bar.running,.bar.passed{ background:linear-gradient(90deg,#1d4ed8,#3b82f6); }
+  .segs{ position:absolute; inset:0; display:flex; pointer-events:none; }
+  .segs i{ flex:1; border-right:1px solid rgba(5,7,10,.9); }
+  .segs i:last-child{ border-right:none; }
+
+  .detail{ margin-top:12px; font-size:13px; color:var(--mut); line-height:1.5; }
+  .detail .fate{ font-family:var(--mono); font-size:11px; letter-spacing:.14em; text-transform:uppercase; }
+  .fate.dead{ color:var(--red); } .fate.alive{ color:var(--green); }
+
+  /* per-test chips */
+  .tests{ display:flex; flex-wrap:wrap; gap:7px; margin-top:14px; }
+  .chip{ font-family:var(--mono); font-size:11px; padding:4px 9px; border-radius:3px; border:1px solid var(--line2);
+    color:var(--mut); display:inline-flex; gap:7px; align-items:center; background:rgba(255,255,255,.015); }
+  .chip .r{ font-weight:700; letter-spacing:.08em; }
+  .chip.pass{ border-color:rgba(46,224,111,.4); } .chip.pass .r{ color:var(--green); }
+  .chip.fail{ border-color:rgba(255,59,48,.45); color:#c9a9a6; } .chip.fail .r{ color:var(--red); }
+
+  details.log{ margin-top:14px; border-top:1px dashed var(--line); padding-top:10px; }
+  details.log summary{ cursor:pointer; font-family:var(--mono); font-size:11px; letter-spacing:.22em;
+    color:var(--dim); text-transform:uppercase; list-style:none; }
+  details.log summary:hover{ color:var(--txt); }
+  details.log summary::before{ content:"▸ "; color:var(--red); }
+  details.log[open ] summary::before{ content:"▾ "; }
+  details.log pre{ margin:10px 0 2px; background:#04060a; border:1px solid var(--line); padding:12px 14px;
+    font-family:var(--mono); font-size:11px; line-height:1.55; color:#9fb0c3; overflow-x:auto; white-space:pre-wrap; word-break:break-word; }
+
+  /* ---------- footer ---------- */
+  footer{ margin-top:34px; border-top:1px solid var(--line); padding-top:18px;
+    display:grid; grid-template-columns:1fr 1fr; gap:8px 34px; }
+  footer p{ margin:0 0 10px; font-size:13px; line-height:1.6; color:var(--mut); }
+  footer b{ color:var(--txt); }
+  footer .fine{ grid-column:1/-1; font-family:var(--mono); font-size:10.5px; color:var(--dim); letter-spacing:.06em; }
+  .err{ border:1px solid rgba(255,59,48,.5); background:rgba(255,59,48,.07); padding:16px; font-family:var(--mono); font-size:13px; }
+
+  @media (max-width:760px){
+    .stats{ grid-template-columns:repeat(2,1fr); }
+    footer{ grid-template-columns:1fr; }
+    .hero-side{ text-align:left; }
+    .score-box{ text-align:left; }
+    .lane-top{ flex-wrap:wrap; }
+    .pos{ min-width:64px; }
+  }
+  @media (prefers-reduced-motion: reduce){
+    .bar{ transition:none; } .dot{ animation:none; }
+  }
 </style>
 </head>
 <body>
-<header><h1>REWIND<span class="sup">&sup2;</span> — Timeline Racing</h1></header>
-<div id="task">Loading race_state.json&hellip;</div>
-<div id="winner-banner"></div>
-<div id="lanes"></div>
-<footer>Scores are real: every lane ran the actual unittest suite in its own workspace/Sprite.
-Losers are rewound to their baseline checkpoint and destroyed. Winner is kept.</footer>
+<div class="wrap">
+
+  <div class="topstrip">
+    <div class="kicker">Fly.io <b>Sprites</b> // Hacksgiving 2026 // Race Telemetry</div>
+    <div class="live"><span class="dot"></span><span id="live-lbl">LIVE FEED · POLLING 2s</span></div>
+  </div>
+
+  <div class="hero">
+    <div>
+      <h1 class="wordmark">REWIND<span class="sup">&sup2;</span></h1>
+      <div class="wordmark-sub">Timeline <span>Racing</span></div>
+      <p class="tagline">One coding task. <b>Three parallel timelines</b> forked from the same Sprite checkpoint.
+      Three strategies race it — the <b>real test suite</b> picks the winner. Losers are
+      <b>rewound to baseline and destroyed</b>. Only the fastest correct timeline survives.</p>
+    </div>
+    <div class="hero-side">
+      <div class="lbl">Race status</div>
+      <div class="big" id="total-time">--</div>
+      <div class="lbl" style="margin-top:2px">total wall clock</div>
+      <div><span class="st" id="race-status">CONNECTING</span></div>
+    </div>
+  </div>
+
+  <div class="task"><span class="t-lbl">TASK //</span><code id="task">Loading race_state.json…</code></div>
+
+  <div class="stats">
+    <div class="stat"><div class="v">0.54<small>s</small></div><div class="k">Checkpoint create</div></div>
+    <div class="stat"><div class="v">2.52<small>s</small></div><div class="k">Checkpoint restore</div></div>
+    <div class="stat"><div class="v" id="stat-timelines">3</div><div class="k">Timelines raced</div></div>
+    <div class="stat hl"><div class="v" id="stat-survivors">1</div><div class="k">Survivor</div></div>
+  </div>
+  <div class="stats-note">CHECKPOINT / RESTORE TIMINGS MEASURED LIVE ON FLY.IO SPRITES</div>
+
+  <div class="tower-head">
+    <h2>Timing Tower</h2>
+    <div class="hint">RANKED BY REAL TEST SCORE · GAP = ELAPSED vs WINNER</div>
+  </div>
+  <div id="lanes"></div>
+
+  <footer>
+    <p><b>Scores are real.</b> Every lane ran the actual <span style="font-family:var(--mono)">unittest</span> suite
+    inside its own Fly.io Sprite — no LLM judge, no vibes. The winner is simply the timeline with the most passing tests.</p>
+    <p><b>How the winner won:</b> Timeline C's fix was generated <b>live through the Sprites OpenRouter gateway</b>
+    (nemotron-3-ultra:free) from inside its Sprite. Timelines A and B ran deterministic scripted strategies —
+    a fast guesser and a careful-but-incomplete fixer — and their scores show exactly why you race timelines instead of trusting one attempt.</p>
+    <p class="fine">REWIND² · BUILT FOR FLY.IO HACKSGIVING 2026 · THIS PAGE IS SERVED FROM THE WINNING SPRITE ITSELF — THE LOSERS' SPRITES NO LONGER EXIST.</p>
+  </footer>
+
+</div>
 <script>
-const STATUS_CLASS = { running:'running', passed:'passed', winner:'winner-b', failed:'failed', rewound:'rewound' };
-async function render() {
-  let state;
-  try {
-    const resp = await fetch('race_state.json', { cache: 'no-store' });
-    state = await resp.json();
-  } catch (e) {
-    document.getElementById('task').textContent = 'Could not load race_state.json — run ./run_demo.sh first, then serve this folder.';
-    return;
+(function(){
+  "use strict";
+  var openLogs = {};   // timeline -> true, preserved across polls
+  var lastHash = "";
+
+  function esc(s){
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function(c){
+      return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];
+    });
   }
-  document.getElementById('task').textContent = 'Task: ' + state.task;
-  const banner = document.getElementById('winner-banner');
-  if (state.winner) {
-    banner.style.display = 'block';
-    banner.textContent = '🏆 Winner: ' + state.winner + ' — highest real test score. Losers rewound + destroyed.';
+  function fmt(n, d){ return (typeof n === "number" ? n.toFixed(d == null ? 2 : d) : "--"); }
+
+  // Parse unittest verbose lines: "test_x (mod.Class.test_x) ... ok|FAIL|ERROR"
+  function parseTests(log){
+    var out = [], seen = {};
+    if(!log) return out;
+    var re = /(\w+)\s*\(([\w.]+)\)\s*\.\.\.\s*(ok|FAIL|ERROR)/g, m;
+    while((m = re.exec(log)) !== null){
+      var dotted = m[2].split(".");
+      var name = dotted[dotted.length - 1] || m[1];
+      if(seen[name]) continue;
+      seen[name] = 1;
+      out.push({ name: name, pass: m[3] === "ok" });
+    }
+    return out;
   }
-  const lanes = document.getElementById('lanes');
-  lanes.innerHTML = '';
-  for (const t of state.timelines) {
-    const pct = t.tests_total ? Math.round(100 * t.tests_passed / t.tests_total) : 0;
-    const div = document.createElement('div');
-    div.className = 'lane ' + t.status;
-    div.innerHTML =
-      '<div class="row"><span class="name">' + t.timeline + '</span>' +
-      '<span class="badge ' + (STATUS_CLASS[t.status] || 'running') + '">' + t.status + '</span></div>' +
-      '<div class="row"><span class="meta">strategy: ' + t.strategy + ' · model: ' + t.model + '</span>' +
-      '<span class="meta">attempts: ' + t.attempts + (t.destroyed ? ' · destroyed' : '') + '</span></div>' +
-      '<div class="track"><div class="bar" style="width:' + pct + '%"></div></div>' +
-      '<div class="stats">tests: ' + t.tests_passed + '/' + t.tests_total + ' passed · elapsed: ' +
-      t.elapsed_seconds + 's</div>';
-    lanes.appendChild(div);
+
+  function fateLine(t){
+    if(t.status === "winner") return '<span class="fate alive">▸ Survivor — sprite still running</span>';
+    if(t.destroyed) return '<span class="fate dead">▸ Rewound to baseline checkpoint · sprite destroyed</span>';
+    if(t.status === "rewound") return '<span class="fate dead">▸ Rewound to baseline checkpoint</span>';
+    return "";
   }
-}
-render();
-setInterval(render, 2000);
+  function badgeText(t){
+    if(t.status === "winner") return "Winner";
+    if(t.status === "rewound") return "Rewound + Destroyed";
+    if(t.status === "failed") return "Failed";
+    if(t.status === "passed") return "Passed";
+    return t.status;
+  }
+
+  function render(state){
+    document.getElementById("task").textContent = state.task || "—";
+
+    var total = (typeof state.started_at === "number" && typeof state.finished_at === "number")
+      ? (state.finished_at - state.started_at) : null;
+    document.getElementById("total-time").textContent = total != null ? fmt(total) + "s" : "--";
+    var st = document.getElementById("race-status");
+    st.textContent = state.winner ? "Finished" : "Running";
+
+    document.getElementById("stat-timelines").textContent = state.timelines.length;
+    document.getElementById("stat-survivors").textContent =
+      state.timelines.filter(function(t){ return !t.destroyed; }).length;
+
+    var lanes = state.timelines.slice().sort(function(a,b){
+      if(b.tests_passed !== a.tests_passed) return b.tests_passed - a.tests_passed;
+      return (a.elapsed_seconds || 0) - (b.elapsed_seconds || 0);
+    });
+    var winnerLane = null;
+    state.timelines.forEach(function(t){ if(t.timeline === state.winner) winnerLane = t; });
+    var wElapsed = winnerLane && typeof winnerLane.elapsed_seconds === "number" ? winnerLane.elapsed_seconds : null;
+
+    var html = "";
+    lanes.forEach(function(t, i){
+      var pct = t.tests_total ? Math.round(100 * t.tests_passed / t.tests_total) : 0;
+      var isWin = t.status === "winner" || t.timeline === state.winner;
+      var cls = isWin ? "winner" : (t.status || "");
+      var gap;
+      if(wElapsed != null && typeof t.elapsed_seconds === "number"){
+        gap = isWin ? '<div class="gap leader">LEADER</div>'
+                    : '<div class="gap">GAP +' + fmt(t.elapsed_seconds - wElapsed) + 's</div>';
+      } else gap = "";
+      var gw = /gateway/i.test(t.model || "") || /^openrouter\//i.test(t.model || "");
+      var tests = parseTests(t.test_log);
+      var chips = tests.map(function(x){
+        return '<span class="chip ' + (x.pass ? "pass" : "fail") + '">' + esc(x.name) +
+               '<span class="r">' + (x.pass ? "PASS" : "FAIL") + "</span></span>";
+      }).join("");
+
+      html +=
+      '<section class="lane ' + esc(cls) + '">' +
+        '<div class="lane-top">' +
+          '<div class="pos">P' + (i + 1) + '<small>POSITION</small></div>' +
+          '<div class="lane-main">' +
+            '<div class="lane-name-row">' +
+              '<span class="lane-name">' + esc(t.timeline) + "</span>" +
+              (isWin ? '<span class="trophy">🏆</span>' : "") +
+              '<span class="badge ' + esc(cls) + '">' + esc(badgeText(t)) + "</span>" +
+            "</div>" +
+            '<div class="sprite-id">sprite: rewind2-' + esc(t.timeline) + "</div>" +
+            '<div class="lane-meta">' +
+              '<span><span class="k">Strategy</span><b>' + esc(t.strategy) + "</b></span>" +
+              '<span><span class="k">Model</span><b>' + esc(t.model) + "</b>" +
+              (gw ? ' <span class="gateway-tag">LIVE VIA GATEWAY</span>' : "") + "</span>" +
+              '<span><span class="k">Elapsed</span><b>' + fmt(t.elapsed_seconds) + "s</b></span>" +
+              '<span><span class="k">Attempts</span><b>' + esc(t.attempts) + "</b></span>" +
+            "</div>" +
+          "</div>" +
+          '<div class="score-box">' +
+            '<div class="score-big">' + esc(t.tests_passed) + "<small>/" + esc(t.tests_total) + "</small></div>" +
+            gap +
+          "</div>" +
+        "</div>" +
+        '<div class="track"><div class="bar ' + esc(cls) + '" data-w="' + pct + '"></div>' +
+          '<div class="segs"><i></i><i></i><i></i><i></i><i></i><i></i></div></div>' +
+        '<div class="detail">' + fateLine(t) + (t.detail ? " &nbsp;·&nbsp; " + esc(t.detail) : "") + "</div>" +
+        (chips ? '<div class="tests">' + chips + "</div>" : "") +
+        (t.test_log ? '<details class="log" data-tl="' + esc(t.timeline) + '"' + (openLogs[t.timeline] ? " open" : "") +
+          "><summary>Raw test log</summary><pre>" + esc(t.test_log) + "</pre></details>" : "") +
+      "</section>";
+    });
+    document.getElementById("lanes").innerHTML = html;
+
+    document.querySelectorAll("details.log").forEach(function(d){
+      d.addEventListener("toggle", function(){ openLogs[d.getAttribute("data-tl")] = d.open; });
+    });
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){
+        document.querySelectorAll(".bar").forEach(function(b){ b.style.width = b.getAttribute("data-w") + "%"; });
+      });
+    });
+  }
+
+  async function poll(){
+    try{
+      var resp = await fetch("race_state.json", { cache: "no-store" });
+      var state = await resp.json();
+      var hash = JSON.stringify([state.winner, state.timelines.map(function(t){
+        return [t.timeline, t.status, t.tests_passed, t.destroyed]; })]);
+      if(hash !== lastHash){ lastHash = hash; render(state); }
+    }catch(e){
+      document.getElementById("race-status").textContent = "FEED ERROR";
+      document.getElementById("task").textContent =
+        "Could not load race_state.json — serve this folder next to a race_state.json (run ./run_demo.sh first for the local demo).";
+    }
+  }
+  poll();
+  setInterval(poll, 2000);
+})();
 </script>
 </body>
 </html>

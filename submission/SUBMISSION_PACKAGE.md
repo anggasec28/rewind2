@@ -8,7 +8,8 @@ Status (updated 28 Nov 2026, ~03:05 WIB — LIVE DEPLOY DONE):
 - LIVE race on real Sprites: DONE — A 0/6 rewound+destroyed, B 5/6 rewound+destroyed,
   C 6/6 WINNER (proposal from a live :free model via the connector gateway), kept alive
 - Dashboard: LIVE + public on the winner Sprite (link below)
-- Pending: public repo URL, demo video, X post, form submission (all held for user's tap)
+- Pending: public repo URL, X post, form submission (all held for user's tap)
+- Demo video: DONE (v1, see Links)
 
 ---
 
@@ -24,7 +25,7 @@ AI coding agents fail confidently. REWIND² treats failure as cheap: before any 
 
 **Links:**
 - Code: <PUBLIC REPO URL — TBD>
-- Demo: <DEMO VIDEO URL — TBD>
+- Demo: <DEMO VIDEO URL — TBD> (file ready: `submission/rewind2-demo.mp4`, attach to X post)
 - Live dashboard (winner Sprite, public, HTTP 200 verified): https://rewind2-timeline-c-b63dx.sprites.app
 
 **Hacksgiving checklist:**
